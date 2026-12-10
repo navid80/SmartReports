@@ -1,0 +1,49 @@
+.report-page {
+  background-image:
+    linear-gradient(to right, #e5e7eb 1px, transparent 1px),
+    linear-gradient(to bottom, #e5e7eb 1px, transparent 1px);
+  background-size: 5mm 5mm;
+}
+
+.text-editor-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: none;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  color: #111827;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.2);
+}
+
+.text-editor-dialog::backdrop {
+  background: rgb(17 24 39 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.text-editor-dialog form {
+  display: grid;
+  gap: 1rem;
+}
+
+.text-editor-dialog textarea {
+  width: 100%;
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.text-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.text-editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.text-editor-fields label {
+  display: grid;
+  gap: 0.35rem;
+}

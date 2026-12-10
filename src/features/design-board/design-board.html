@@ -1,0 +1,181 @@
+<section class="min-h-screen overflow-auto bg-gray-100 p-6">
+  <button
+    type="button"
+    class="mb-4 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+    (dragstart)="startTextBoxDrag($event)"
+    draggable="true"
+  >
+    Textbox
+  </button>
+  <div
+    #page
+    class="report-page relative mx-auto h-[297mm] w-[210mm] border border-gray-300 bg-white shadow-xl"
+    role="region"
+    aria-label="A4 portrait page"
+    (dragover)="allowPageDrop($event)"
+    (pointerdown)="clearSelection($event, page)"
+    (drop)="dropTextBox($event, page)"
+  >
+    @for (element of elements; track element.id) {
+      <div
+        class="absolute select-none touch-none cursor-move border border-blue-500 bg-white/80 p-1 text-sm"
+        [style.left.mm]="element.xMm"
+        [style.top.mm]="element.yMm"
+        [style.width.mm]="element.widthMm"
+        [style.height.mm]="element.heightMm"
+        [class.border-dashed]="selectedElementId !== element.id"
+        [class.border-solid]="selectedElementId === element.id"
+        (pointerdown)="beginElementMove($event, element, page)"
+        (pointermove)="moveElement($event)"
+        (pointerup)="endElementMove($event)"
+        (pointercancel)="endElementMove($event)"
+        (dblclick)="openTextEditor(element)"
+      >
+        @if (selectedElementId === element.id) {
+          <button
+            type="button"
+            aria-label="Resize from top left"
+            class="absolute -left-1 -top-1 z-10 h-2.5 w-2.5 touch-none cursor-nwse-resize rounded-full border-2 border-blue-600 bg-white shadow-sm"
+            (pointerdown)="beginElementResize($event, element, page, 'nw')"
+            (pointermove)="resizeElement($event)"
+            (pointerup)="endElementResize($event)"
+            (pointercancel)="endElementResize($event)"
+            (dblclick)="$event.stopPropagation()"
+          ></button>
+
+          <button
+            type="button"
+            aria-label="Resize from top right"
+            class="absolute -right-1 -top-1 z-10 h-2.5 w-2.5 touch-none cursor-nesw-resize rounded-full border-2 border-blue-600 bg-white shadow-sm"
+            (pointerdown)="beginElementResize($event, element, page, 'ne')"
+            (pointermove)="resizeElement($event)"
+            (pointerup)="endElementResize($event)"
+            (pointercancel)="endElementResize($event)"
+            (dblclick)="$event.stopPropagation()"
+          ></button>
+
+          <button
+            type="button"
+            aria-label="Resize from bottom left"
+            class="absolute -bottom-1 -left-1 z-10 h-2.5 w-2.5 touch-none cursor-nesw-resize rounded-full border-2 border-blue-600 bg-white shadow-sm"
+            (pointerdown)="beginElementResize($event, element, page, 'sw')"
+            (pointermove)="resizeElement($event)"
+            (pointerup)="endElementResize($event)"
+            (pointercancel)="endElementResize($event)"
+            (dblclick)="$event.stopPropagation()"
+          ></button>
+
+          <button
+            type="button"
+            aria-label="Resize from bottom right"
+            class="absolute -bottom-1 -right-1 z-10 h-2.5 w-2.5 touch-none cursor-nwse-resize rounded-full border-2 border-blue-600 bg-white shadow-sm"
+            (pointerdown)="beginElementResize($event, element, page, 'se')"
+            (pointermove)="resizeElement($event)"
+            (pointerup)="endElementResize($event)"
+            (pointercancel)="endElementResize($event)"
+            (dblclick)="$event.stopPropagation()"
+          ></button>
+        }
+        {{ element.text || 'Text Box' }}
+      </div>
+    }
+    <dialog
+      #textEditorDialog
+      class="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg overflow-y-auto rounded-xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50"
+      aria-labelledby="textEditorTitle"
+      (close)="onTextEditorClosed()"
+    >
+      <form class="grid gap-5 p-5 sm:p-6" (ngSubmit)="saveTextEditor($event)">
+        <header class="border-b border-slate-200 pb-4">
+          <h2 id="textEditorTitle" class="text-lg font-semibold text-slate-900">Edit text box</h2>
+          <p class="mt-1 text-sm text-slate-500">Update text, position, and size.</p>
+        </header>
+
+        <label class="grid gap-1.5 text-sm font-medium text-slate-700" for="textEditor">
+          Text
+          <textarea
+            name="draftText"
+            id="textEditor"
+            [(ngModel)]="draft.text"
+            rows="4"
+            class="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+          ></textarea>
+        </label>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label class="grid gap-1.5 text-sm font-medium text-slate-700">
+            X (mm)
+            <input
+              type="number"
+              name="xMm"
+              [(ngModel)]="draft.xMm"
+              min="0"
+              [max]="210 - draft.widthMm"
+              step="5"
+              required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            />
+          </label>
+
+          <label class="grid gap-1.5 text-sm font-medium text-slate-700">
+            Y (mm)
+            <input
+              type="number"
+              name="yMm"
+              [(ngModel)]="draft.yMm"
+              min="0"
+              [max]="297 - draft.heightMm"
+              step="5"
+              required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            />
+          </label>
+
+          <label class="grid gap-1.5 text-sm font-medium text-slate-700">
+            Width (mm)
+            <input
+              type="number"
+              name="widthMm"
+              [(ngModel)]="draft.widthMm"
+              min="5"
+              max="210"
+              step="5"
+              required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            />
+          </label>
+
+          <label class="grid gap-1.5 text-sm font-medium text-slate-700">
+            Height (mm)
+            <input
+              type="number"
+              name="heightMm"
+              [(ngModel)]="draft.heightMm"
+              min="5"
+              max="297"
+              step="5"
+              required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            />
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-3 border-t border-slate-200 pt-4">
+          <button
+            type="button"
+            class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            (click)="cancelTextEditor()"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            Save
+          </button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+</section>
